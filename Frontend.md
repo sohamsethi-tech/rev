@@ -244,4 +244,45 @@ export default App;     //// see this code
 
 
 
+//////useRef in react native react wala to maine copy per likha h sab samjhh aa rha h bhaiiiiii
+import React, { useRef } from "react";
 
+import {
+  View,
+  TextInput,
+  Button
+} from "react-native";
+
+function App() {
+
+  const inputRef = useRef(null);
+
+  function handleFocus() {
+    inputRef.current.focus();
+  }
+
+  function handleClear() {
+    inputRef.current.clear();
+  }
+
+  return (
+    <View>
+      <TextInput
+        ref={inputRef}
+        placeholder="Enter your name"
+      />
+
+      <Button
+        title="Focus Input"
+        onPress={handleFocus}
+      />
+
+      <Button
+        title="Clear Input"
+        onPress={handleClear}
+      />
+    </View>
+  );
+}
+
+export default App;
