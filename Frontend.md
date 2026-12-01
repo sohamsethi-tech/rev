@@ -286,3 +286,238 @@ function App() {
 }
 
 export default App;
+
+
+
+
+
+
+
+////// without using UseMemo........
+import { useState } from "react";
+
+function App() {
+  const [count, setCount] = useState(0);
+  const [name, setName] = useState("");
+
+  function expensiveCalculation(num) {
+    console.log("Calculating...");
+
+    let result = 0;
+
+    for (let i = 0; i < 100000000; i++) {
+      result += num;
+    }
+
+    return result;
+  }
+
+  const result = expensiveCalculation(count);
+
+  return (
+    <div>
+      <h2>Count: {count}</h2>
+      <h2>Result: {result}</h2>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase Count
+      </button>
+
+      <input
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="Enter name"
+      />
+    </div>
+  );
+}      ye without UseMemo hhhh thheeek hhh
+
+
+
+
+///// aab aaja with UseMemo.......
+import { useState, useMemo } from "react";
+
+function App() {
+  const [count, setCount] = useState(0);
+  const [name, setName] = useState("");
+
+  function expensiveCalculation(num) {
+    console.log("Calculating...");
+
+    let result = 0;
+
+    for (let i = 0; i < 100000000; i++) {
+      result += num;
+    }
+
+    return result;
+  }
+
+  const result = useMemo(() => {
+    return expensiveCalculation(count);
+  }, [count]);
+
+  return (
+    <div>
+      <h2>Count: {count}</h2>
+      <h2>Result: {result}</h2>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase Count
+      </button>
+
+      <input
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="Enter name"
+      />
+    </div>
+  );
+} aabbbb yyeeee dono bhi samjhhhh to aaye ni butttt aabhi room per jaake samjhege thak gya huuu bahottt
+\\\\\\\\\\\\\\\\
+Now:
+- When name changes, the component renders again.
+- count hasn't changed.
+- React reuses the previously calculated result.
+- When count changes, React recalculates the result.
+Without useMemo
+- Count changes → Calculation runs.
+- Name changes → Calculation runs again.
+- Unrelated state changes → Calculation runs again.
+
+With useMemo([count])
+- Count changes → Calculation runs.
+- Name changes → Cached result is reused.
+- Unrelated state changes → Cached result is reused.
+5. useMemo vs useCallback
+This is a very popular React interview question.
+
+Both are used for memoization, but they memoize different things.
+useMemo
+Memoizes a calculated value.
+const result = useMemo(() => {
+  return a + b;
+}, [a, b]);
+Here, result is the calculated value.
+useCallback
+Memoizes a function reference.
+const handleClick = useCallback(() => {
+  console.log("Button clicked");
+}, []);
+Here, handleClick is the memoized function.
+useMemo	useCallback
+Caches a value	Caches a function
+Returns calculation result	Returns function
+Useful for expensive calculations	Useful for stable function references
+Remember this shortcut:
+useMemo(() => calculate(), [dependency]);
+useCallback(() => handleClick(), [dependency]);
+We'll cover useCallback properly in Topic 22.
+6. Does useMemo stop component re-rendering?
+Important interview concept
+No!
+
+useMemo does not prevent the component from rendering.
+
+It only helps avoid recalculating a memoized value when dependencies haven't changed.
+
+For example:
+const result = useMemo(() => {
+  return count * 100;
+}, [count]);
+If name changes, the component still renders again. Only the calculation result is reused.
+
+To memoize a component, React provides React.memo, which we'll study in Topic 29.
+7. useMemo in React Native
+The logic is exactly the same.
+
+For example, imagine filtering a list of products in your Expo application.
+import React, { useState, useMemo } from "react";
+
+import {
+  View,
+  Text,
+  TextInput
+} from "react-native";
+
+const products = [
+  { id: 1, name: "Laptop", price: 50000 },
+  { id: 2, name: "Phone", price: 20000 },
+  { id: 3, name: "Headphones", price: 1500 },
+  { id: 4, name: "Keyboard", price: 800 }
+];
+
+function App() {
+
+  const [price, setPrice] = useState("20000");
+
+  const filteredProducts = useMemo(() => {
+
+    return products.filter(
+      product => product.price <= Number(price)
+    );
+
+  }, [price]);
+
+  return (
+    <View>
+
+      <TextInput
+        value={price}
+        onChangeText={setPrice}
+        keyboardType="numeric"
+        placeholder="Enter maximum price"
+      />
+
+      {filteredProducts.map(product => (
+        <Text key={product.id}>
+          {product.name} - ₹{product.price}
+        </Text>
+      ))}
+
+    </View>
+  );
+}
+
+export default App;
+The difference is mainly UI-related:
+- React.js uses input, div, p.
+- React Native uses TextInput, View, Text.
+- React Native uses onChangeText instead of the web's onChange.
+8. When should you use useMemo?
+Use it when:
+- A calculation is genuinely expensive.
+- Filtering or sorting a large dataset is costly.
+- You need to maintain a stable object or array reference for a memoized child or another optimization.
+- Profiling shows repeated calculations are causing performance problems.
+Avoid using it for every variable.
+
+For example, this doesn't need useMemo:
+const total = price + tax;
+It's a simple calculation. Memoizing it would add unnecessary complexity.
+
+Also remember: useMemo is a performance optimization, not a guarantee that React will preserve the cached value forever. Your code should remain correct even if React recalculates it.
+9. Interview questions
+1. What is memoization?
+2. What is useMemo?
+3. What does useMemo return?
+4. What is the purpose of the dependency array?
+5. Does useMemo prevent component re-rendering?
+6. What is the difference between useMemo and useCallback?
+7. Can we use useMemo for filtering and sorting?
+8. Should we use useMemo for every calculation?
+9. What happens when a dependency changes?
+10. What is the difference between useMemo and React.memo?
+10. Coding challenge
+Build a product filtering application.
+
+Requirements:
+- Create an array of 10 products.
+- Each product should have id, name and price.
+- Add a maximum-price input.
+- Display products below the entered price.
+- Use useMemo to memoize the filtered products.
+- Add another input for the user's name.
+- Typing the user's name should not cause the filtering calculation to run again.
+////////////////////\\\\\\\\\\\\\\\\\\\\\///////////\\\\\\\\\\\\\///////////\\\\\\\\\\\\\\
