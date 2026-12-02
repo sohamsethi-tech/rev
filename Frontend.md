@@ -673,3 +673,19 @@ useCallback → Function ka same reference maintain karega.
 
 
 React.memo → Same props hone par Child ko re-render hone se bachayega.
+
+
+
+////////////\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+
+
+Custom Hoooooookkkkkksssssss .........
+6. Important rules of Custom Hooks
+1. Always start the name with use.
+2. Call custom hooks at the top level of a React component or another custom hook.
+3. Don't call hooks inside loops, conditions or event handlers.
+4. Custom hooks share logic, not automatically state.
+5. They must follow the Rules of Hooks.
+
+baaki aa gya h samjh bkl
