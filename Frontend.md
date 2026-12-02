@@ -521,3 +521,146 @@ Requirements:
 - Add another input for the user's name.
 - Typing the user's name should not cause the filtering calculation to run again.
 ////////////////////\\\\\\\\\\\\\\\\\\\\\///////////\\\\\\\\\\\\\///////////\\\\\\\\\\\\\\
+
+useCallBack.....
+import { useState, useCallback } from "react";
+
+function Child({ onClick }) {
+
+  console.log("Child rendered");
+
+  return (
+    <button onClick={onClick}>
+      Click Child
+    </button>
+  );
+}
+
+function App() {
+
+  const [count, setCount] = useState(0);
+
+  const handleClick = useCallback(() => {
+    console.log("Hello");
+  }, []);
+
+  return (
+    <div>
+      <h2>Count: {count}</h2>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase Count
+      </button>
+
+      <Child onClick={handleClick} />
+    </div>
+  );
+}
+
+export default App;
+
+//////////////////////////\\\\\\\\\\\\\\\\\\/////////////
+
+what is react memo??//
+1. What is React.memo()?
+React.memo() is a higher-order component (HOC) that prevents a functional component from re-rendering when its props have not changed.
+
+Simple language mein:
+
+React.memo checks props. If props are the same, React can skip re-rendering that child component.
+2. Without React.memo()
+
+import React, { useState } from "react";
+
+function Child({ name }) {
+
+  console.log("Child Rendered");
+
+  return <h2>Hello {name}</h2>;
+}
+
+function App() {
+
+  const [count, setCount] = useState(0);
+
+  return (
+    <>
+      <button onClick={() => setCount(count + 1)}>
+        Count: {count}
+      </button>
+
+      <Child name="Soham" />
+    </>
+  );
+}
+
+export default App;
+
+
+with react memo???
+import React, { useState } from "react";
+
+const Child = React.memo(function Child({ name }) {
+
+  console.log("Child Rendered");
+
+  return <h2>Hello {name}</h2>;
+});
+
+function App() {
+
+  const [count, setCount] = useState(0);
+
+  return (
+    <>
+      <button onClick={() => setCount(count + 1)}>
+        Count: {count}
+      </button>
+
+      <Child name="Soham" />
+    </>
+  );
+}
+
+export default App;
+
+
+5. useCallback + React.memo
+Let's combine both.
+
+import { useState, useCallback, memo } from "react";
+
+const Child = memo(function Child({ onClick }) {
+
+  console.log("Child rendered");
+
+  return (
+    <button onClick={onClick}>
+      Click Child
+    </button>
+  );
+});
+
+function App() {
+
+  const [count, setCount] = useState(0);
+
+  const handleClick = useCallback(() => {
+    console.log("Hello");
+  }, []);
+
+  return (
+    <div>
+      <h2>Count: {count}</h2>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase Count
+      </button>
+
+      <Child onClick={handleClick} />
+    </div>
+  );
+}
+
+export default App;
+
