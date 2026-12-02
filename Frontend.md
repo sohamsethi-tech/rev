@@ -664,3 +664,12 @@ function App() {
 
 export default App;
 
+
+
+//////////////////////\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+useCallback → Function ka same reference maintain karega.
+
+
+
+React.memo → Same props hone par Child ko re-render hone se bachayega.
