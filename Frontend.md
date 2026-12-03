@@ -689,3 +689,195 @@ Custom Hoooooookkkkkksssssss .........
 5. They must follow the Rules of Hooks.
 
 baaki aa gya h samjh bkl
+
+
+
+///////////////////////////\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+UseTransition kya krta h bc ye krta h mark kar deta h nonnnnnnn urgeenttttttttt
+samjhhahahahahhahahaha
+import { useState, useTransition } from "react";
+
+function App() {
+    const [input, setInput] = useState("");
+    const [search, setSearch] = useState("");
+    const [isPending, startTransition] = useTransition();
+
+    function handleChange(e) {
+        const value = e.target.value;
+
+        setInput(value);
+
+        startTransition(() => {
+            setSearch(value);
+        });
+    }
+
+    return (
+        <div>
+            <input
+                value={input}
+                onChange={handleChange}
+                placeholder="Search products"
+            />
+
+            {isPending && <p>Updating results...</p>}
+
+            <ProductList search={search} />
+        </div>
+    );
+}   yyeeeyeeyeyey ek codeeee likhahaha h isme setSearch aur searching per lagaya h humne ye UseTransition to tera bc vo non urgent per h to vo late hoga load thoda 
+
+
+
+
+
+dekh aaab sinnn meri bkl :::::::::........======>>>>>>{{{{{{{{
+  Haan bhai, sahi samjha 👍 Bas thoda sa fine-tune kar deta hoon.
+
+Tera code kya kar raha hai:
+
+setInput(value) urgent hai, isliye input box turant update hota hai aur typing smooth rehti hai.
+startTransition(() => setSearch(value)) non-urgent hai, toh React bolta hai "pehle typing sambhaal leta hoon, list baad mein render karunga."
+isPending tab tak true rehta hai jab tak woh non-urgent render poora nahi hota. Isliye "Updating results..." dikhta hai.
+
+Ek chhota correction: woh "late load" nahi hota, aur koi fixed delay ya timer bhi nahi lagta. Asli baat yeh hai ki transition wala render interruptible hota hai:
+
+Tu "a" type karta hai → React ProductList render karna shuru karta hai.
+Beech mein tu "ab" type kar deta hai → React purana adhoora render chhod deta hai aur seedha "ab" wala karta hai.
+
+Matlab beech ki bekaar renders skip ho jaati hain aur input kabhi atakta nahi. Agar machine fast hai toh list lagbhag turant hi update ho jaayegi. Fark sirf tab dikhta hai jab ProductList heavy ho.
+
+Ek line mein: useTransition = "yeh update kam zaroori hai, pehle urgent kaam (typing) karo, aur zarurat pade toh isko beech mein rok do."   ye hota h samjha zaroorat padhne per chod dene ka aaaaaaaaaa
+
+}}}}}}}}
+
+
+
+
+
+
+/////////////////////////\\\\\\\\\\\\\\\\\\\\\\\\\\\React memmooooo
+4. Important: React.memo does NOT prevent every re-render
+This is where many developers get confused.
+
+React.memo only helps with parent-driven re-renders when props remain unchanged.
+
+A memoized component can still re-render when:
+1. Its own state changes.
+2. A context it consumes changes.
+3. Its props change.
+4. React decides to render it for other internal reasons.
+
+ye hota h example ke liye const Child = React.memo(function Child({ name }) {
+    const [count, setCount] = useState(0);
+
+    console.log("Child rendered");
+
+    return (
+        <div>
+            <h2>{name}</h2>
+
+            <button onClick={() => setCount(count + 1)}>
+                {count}
+            </button>
+        </div>
+    );
+});
+
+
+Lazy Loading in React
+1. First, understand the problem
+Imagine you're building an e-commerce website.
+
+Your application has:
+- Home page
+- Login page
+- Dashboard
+- Admin panel
+- Product details
+- User profile
+- Analytics
+Suppose a user opens your website.
+
+Does the user need all these components immediately?
+nooooooo
+that's why wee use lazy loading u know it's very useful 
+import React, { lazy } from "react";
+
+const Dashboard = lazy(() => import("./Dashboard")); ye ysntax h iskaaaa/////\\\\\\\
+
+
+aab hum isko suspense me wrap up krte h kyu krte h 
+
+import React, { lazy, Suspense } from "react";
+
+const Dashboard = lazy(() => import("./Dashboard"));
+
+function App() {
+    return (
+        <div>
+            <h1>My Application</h1>
+
+            <Suspense fallback={<h2>Loading Dashboard...</h2>}>
+                <Dashboard />
+            </Suspense>
+        </div>
+    );
+}
+
+export default App;
+
+isliye krte h jab lazy loading lagate h na hum to uska javascript module aabhi tak downloaded ni hota 
+///////////////////////\\\\\\\\\\\\\\\\\\\\\\\\
+So what should the user see while waiting?
+
+That's why we use Suspense.
+<Suspense fallback={<h2>Loading...</h2>}>
+    <Dashboard />
+</Suspense>
+/////////////////\\\\\\\\\\\\\\\\\\\\\\
+6. Lazy Loading with React Router
+This is one of the most common real-world use cases.
+
+Imagine your application has multiple pages.
+
+
+///////\\\\\\import React, { lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+const Home = lazy(() => import("./pages/Home"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Profile = lazy(() => import("./pages/Profile"));
+
+function App() {
+    return (
+        <BrowserRouter>
+            <Suspense fallback={<h2>Loading Page...</h2>}>
+
+                <Routes>
+                    <Route path="/" element={<Home />} />
+
+                    <Route path="/dashboard" element={<Dashboard />} />
+
+                    <Route path="/profile" element={<Profile />} />
+                </Routes>
+
+            </Suspense>
+        </BrowserRouter>
+    );
+}
+
+export default App;
+
+
+///////////////\\\\\\\\\\\\\\\\\\\\\\\\\\
+8. Lazy Loading vs Normal Import
+Normal import	         Lazy loading
+Static import	         Dynamic import
+Module included in its normal loading chunk        	Can be placed in a separate chunk
+Loaded as part of the normal module loading process           	Loaded when the lazy component is first rendered
+No Suspense required for the import	Suspense boundary handles loading UI
+
+
+
+
