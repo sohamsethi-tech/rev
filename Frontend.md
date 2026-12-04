@@ -878,6 +878,147 @@ Module included in its normal loading chunk        	Can be placed in a separate 
 Loaded as part of the normal module loading process           	Loaded when the lazy component is first rendered
 No Suspense required for the import	Suspense boundary handles loading UI
 
+4. Is Suspense only for lazy loading?
+No! This is where things get interesting.
+
+Suspense can also support data-loading workflows when the data source is integrated with React Suspense.
+
+import { Suspense, use } from "react";
+
+function UserProfile({ userPromise }) {
+  const user = use(userPromise);
+
+  return <h2>{user.name}</h2>;
+}
+
+function App({ userPromise }) {
+  return (
+    <Suspense fallback={<p>Loading user...</p>}>
+      <UserProfile userPromise={userPromise} />
+    </Suspense>
+  );
+}
+
+///////////////////////////////////\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\Errrrororrrr Boundariessssssssss
+Error Boundary ka code kaise likhte hain?
+Important: React mein traditionally Error Boundaries ko Class Components ke through implement kiya jaata hai.
+
+Example:
+import React from "react";
+
+class ErrorBoundary extends React.Component {
+
+    constructor(props) {
+        super(props);
+
+        this.state = {
+            hasError: false
+        };
+    }
+
+    static getDerivedStateFromError(error) {
+        return {
+            hasError: true
+        };
+    }
+
+    render() {
+
+        if (this.state.hasError) {
+            return <h2>Something went wrong!</h2>;
+        }
+
+        return this.props.children;
+    }
+}
+
+export default ErrorBoundary;
+
+
+Ab is code ko samajh:
+
+1. hasError
+this.state = {
+    hasError: false
+};
+
+
+Initially error nahi hai, isliye false.
+
+2. getDerivedStateFromError()
+static getDerivedStateFromError(error) {
+    return {
+        hasError: true
+    };
+}
+
+
+Jaise hi child component mein catchable error aata hai, React is method ko call karta hai aur state true ho jaati hai.
+
+3. render()
+if (this.state.hasError) {
+    return <h2>Something went wrong!</h2>;
+}
+
+
+Agar error hai toh fallback UI show karo.
+
+Otherwise:
+return this.props.children;
+
+
+Child components normally render karo.
+4. Isko App mein use kaise karenge?
+function App() {
+
+    return (
+        <div>
+
+            <h1>My Website</h1>
+
+            <ErrorBoundary>
+                <Products />
+            </ErrorBoundary>
+
+        </div>
+    );
+}
+
+
+Yahan Products ke andar error aaya toh ErrorBoundary fallback UI show karegi.
+5. Important interview points
+Question	Answer
+What are Error Boundaries?	Components that catch errors in child component trees
+Why use them?	To prevent the entire UI from crashing
+How are they traditionally implemented?	Class Components
+Which method updates error state?	getDerivedStateFromError()
+Which method can log errors?	componentDidCatch()
 
 
 
+////////////////////////\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\aahbhbuiiii na ye samjh ni aaara merko ye last me dekhege theek 
+
+
+for portalllllll first is what is portlal portal is a featuere of react that lets u render the component into the different dom model outside its normal parent dom 
+hierarchy
+
+samjhhahahahahah kahi bhi render kr skta h tu apna child component theek h 
+
+import { createPortal } from "react-dom";
+
+Syntax for portallllllllll=>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+function Modal() {
+  return createPortal(
+    <h1>Hello! I am a Modal</h1>,
+    document.getElementById("modal-root")
+  );
+}
+
+export default Modal;  ye h iska basic syntaxxxxxxxx 
+
+
+
+createPortal(
+  WHAT_TO_RENDER,
+  WHERE_TO_RENDER
+);     ye to hume hi btana padega theekew see 
