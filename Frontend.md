@@ -1022,3 +1022,25 @@ createPortal(
   WHAT_TO_RENDER,
   WHERE_TO_RENDER
 );     ye to hume hi btana padega theekew see 
+
+
+import { createPortal } from "react-dom";
+
+function Modal() {
+  return createPortal(
+    <button onClick={() => console.log("Modal clicked")}>
+      Click Me
+    </button>,
+    document.getElementById("modal-root")
+  );
+}
+
+function App() {
+  return (
+    <div onClick={() => console.log("Parent clicked")}>
+      <h1>My App</h1>
+      <Modal />
+    </div>
+  );
+}
+
